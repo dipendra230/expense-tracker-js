@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Expense List</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 460px; margin: 40px auto; padding: 0 16px; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; font-size: 15px; }
+    button { padding: 10px 16px; cursor: pointer; }
+    ul { list-style: none; padding-left: 0; margin-top: 16px; }
+    li { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 6px 8px; border: 1px solid #ddd; }
+    .del { padding: 4px 10px; }
+  </style>
+</head>
+<body>
+  <h2>Quick Expense List</h2>
+  <div class="row">
+    <input id="itemInput" type="text" placeholder="e.g. Chana 40" />
+    <button id="addBtn" type="button">Add</button>
+  </div>
+  <p><strong>Total: ₹<span id="total">0</span></strong></p>
+  <ul id="list"></ul>
+
+  <script>
+    const input = document.getElementById("itemInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("list");
+    const totalEl = document.getElementById("total");
+    let total = 0;
+
+    function extractAmount(text) {
+      const match = text.match(/(\d+(\.\d+)?)/);
+      return match ? parseFloat(match[1]) : 0;
+    }
+
+    function addItem() {
+      const value = input.value.trim();
+      if (!value) return;
+
+      const amount = extractAmount(value);
+      total += amount;
+      totalEl.textContent = total;
+
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = value;
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+      delBtn.className = "del";
+      delBtn.type = "button";
+      delBtn.addEventListener("click", () => {
+        total -= amount;
+        totalEl.textContent = total;
+        li.remove();
+      });
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+      list.appendChild(li);
+
+      input.value = "";
+      input.focus();
+    }
+
+    addBtn.addEventListener("click", addItem);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addItem();
+    });
+  </script>
+</body>
+</html>
